@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Aventure Extrême</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(to bottom, #1e3c72, #2a5298);
+  color: #fff;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.quiz-container {
+  background: rgba(0,0,0,0.8);
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 750px;
+  width: 90%;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  text-align: center;
+  animation: fadeIn 1s ease;
+}
+h1 {
+  margin-bottom: 20px;
+  color: #ffd700;
+}
+.question {
+  margin-bottom: 25px;
+  font-size: 1.3em;
+}
+.answers {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.answer-item {
+  width: 160px;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+.answer-item img {
+  width: 100%;
+  border-radius: 15px;
+  border: 3px solid transparent;
+}
+.answer-item:hover img {
+  transform: scale(1.05);
+  border: 3px solid #ffd700;
+}
+.answer-text {
+  margin-top: 8px;
+  font-size: 0.95em;
+  color: #fff;
+}
+.result {
+  margin-top: 25px;
+  background: #ffd700;
+  color: #000;
+  border-radius: 15px;
+  padding: 20px;
+  font-size: 1.2em;
+  display: none;
+  animation: fadeIn 1s ease;
+}
+@keyframes fadeIn {
+  from {opacity:0;}
+  to {opacity:1;}
+}
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <h1>Quelle aventure extrême te correspond ?</h1>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const quiz = [
+  {
+    question: "Quelle sensation t’attire le plus ?",
+    answers: [
+      { text: "Wingjump", desc: "Chute libre et vent sur le visage", value: "A", img: "https://images.unsplash.com/photo-1569273546735-2b1f9e925e27?auto=format&fit=crop&w=300&q=80" },
+      { text: "Nuit en falaise", desc: "Dormir en pleine nature sur une falaise", value: "B", img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=80" },
+      { text: "Saut pendulaire", desc: "Vertige et balancement intense", value: "C", img: "https://images.unsplash.com/photo-1597764696035-7b2e0a5a0b8f?auto=format&fit=crop&w=300&q=80" },
+      { text: "Bobsleigh", desc: "Vitesse et adrénaline pure sur glace", value: "D", img: "https://images.unsplash.com/photo-1578916171721-25277f72f779?auto=format&fit=crop&w=300&q=80" }
+    ]
+  },
+  {
+    question: "Quel paysage te fait rêver ?",
+    answers: [
+      { text: "Wingjump", desc: "Montagnes et forêts", value: "A", img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=300&q=80" },
+      { text: "Nuit en falaise", desc: "Falaises et lacs", value: "B", img: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=300&q=80" },
+      { text: "Saut pendulaire", desc: "Gorges profondes ou pont suspendu", value: "C", img: "https://images.unsplash.com/photo-1549887534-0a0b9fa4c5d4?auto=format&fit=crop&w=300&q=80" },
+      { text: "Bobsleigh", desc: "Pistes glacées", value: "D", img: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=300&q=80" }
+    ]
+  },
+  {
+    question: "Quelle activité en groupe te plaît ?",
+    answers: [
+      { text: "Wingjump", desc: "Se lancer en premier", value: "A", img: "https://images.unsplash.com/photo-1526401281621-4f8e6e717a8b?auto=format&fit=crop&w=300&q=80" },
+      { text: "Nuit en falaise", desc: "Moments calmes et mémorables", value: "B", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80" },
+      { text: "Saut pendulaire", desc: "Sensations fortes et suspense", value: "C", img: "https://images.unsplash.com/photo-1500048993953-69c7d3f04690?auto=format&fit=crop&w=300&q=80" },
+      { text: "Bobsleigh", desc: "Vitesse et compétition", value: "D", img: "https://images.unsplash.com/photo-1522735338364-2d92a0e5f79d?auto=format&fit=crop&w=300&q=80" }
+    ]
+  }
+];
+
+let currentQuestion = 0;
+let score = { A:0, B:0, C:0, D:0 };
+
+function showQuestion() {
+  const q = quiz[currentQuestion];
+  document.getElementById('question').textContent = q.question;
+  const answersDiv = document.getElementById('answers');
+  answersDiv.innerHTML = '';
+  q.answers.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'answer-item';
+    div.onclick = () => selectAnswer(a.value);
+    const img = document.createElement('img');
+    img.src = a.img;
+    img.alt = a.text;
+    const textDiv = document.createElement('div');
+    textDiv.className = 'answer-text';
+    textDiv.textContent = a.desc;
+    div.appendChild(img);
+    div.appendChild(textDiv);
+    answersDiv.appendChild(div);
+  });
+}
+
+function selectAnswer(value) {
+  score[value]++;
+  currentQuestion++;
+  if (currentQuestion < quiz.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const resultDiv = document.getElementById('result');
+  let max = 0;
+  let key = '';
+  for (let k in score) {
+    if (score[k] > max) {
+      max = score[k];
+      key = k;
+    }
+  }
+  let text = '';
+  switch(key) {
+    case 'A': text = "Ton aventure parfaite : Wingjump ! Prépare-toi à ressentir la chute libre et l'adrénaline !"; break;
+    case 'B': text = "Ton aventure parfaite : Nuit en falaise ! Une expérience unique et mémorable t'attend."; break;
+    case 'C': text = "Ton aventure parfaite : Saut pendulaire ! Sensations, vertige et fun extrême garantis."; break;
+    case 'D': text = "Ton aventure parfaite : Bobsleigh ! Vitesse, adrénaline et compétition te font vibrer."; break;
+  }
+  resultDiv.textContent = text;
+  resultDiv.style.display = 'block';
+}
+
+showQuestion();
+</script>
